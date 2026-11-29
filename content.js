@@ -1,5 +1,6 @@
 // Add published writing and projects here. Keep personal details factual and approved.
-// Each article: { title, slug, category, summary, date, readingTime, body }
+// Each article: { title, subtitle, slug, category, summary, date, updated, readingTime,
+//   cover: { src, alt, caption }, body: [{ type, text/items/src/alt/caption }] }
 export const articles = [];
 
 // Each project: { title, slug, category, summary, href, year }

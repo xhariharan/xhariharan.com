@@ -8,6 +8,7 @@ const dateLabel = (date) => date ? new Intl.DateTimeFormat("en", { dateStyle: "l
 
 function articleCard(article, index = 0) {
   return `<a class="article-card" href="${articleUrl(article)}">
+    ${article.cover?.src ? `<span class="article-thumb"><img src="${esc(article.cover.src)}" alt="${esc(article.cover.alt || "")}" loading="lazy" /></span>` : ""}
     <span class="card-index">${String(index + 1).padStart(2, "0")}</span>
     <span class="card-copy"><span class="eyebrow">${esc(categoryFor(article.category)?.short || article.category)}${article.date ? ` <i>·</i> ${esc(dateLabel(article.date))}` : ""}</span>
       <span class="card-title">${esc(article.title)}</span><span class="card-summary">${esc(article.summary || "")}</span></span>
@@ -24,11 +25,11 @@ function home() {
   const latest = articles.filter((article) => article !== featured).slice(0, 4);
   return `<section class="hero wrap">
       <div class="hero-kicker"><span class="kicker-line"></span> A PERSONAL JOURNAL & PORTFOLIO</div>
-      <h1>Ideas worth<br /><em>following.</em></h1>
+      <h1>A place for<br /><em>ideas and work.</em></h1>
       <div class="hero-bottom"><p>${esc(site.introduction)}</p><a class="text-link" href="/about">A little about me <span>↗</span></a></div>
       <span class="hero-index">01 <i>/</i> 04</span>
     </section>
-    ${featured ? `<section class="featured-section wrap"><div class="section-heading"><span class="eyebrow">SELECTED READING</span><span class="section-rule"></span><span class="eyebrow">01</span></div><a class="featured" href="${articleUrl(featured)}"><span class="featured-label">FEATURED ARTICLE</span><span class="featured-title">${esc(featured.title)}</span><span class="featured-summary">${esc(featured.summary || "")}</span><span class="featured-meta">${esc(categoryFor(featured.category)?.short || featured.category)} ${featured.date ? `· ${esc(dateLabel(featured.date))}` : ""} <b>Read article ↗</b></span></a></section>` : ""}
+    <section class="featured-section wrap"><div class="section-heading"><span class="eyebrow">FEATURED WRITING</span><span class="section-rule"></span><span class="eyebrow">01</span></div>${featured ? `<a class="featured" href="${articleUrl(featured)}">${featured.cover?.src ? `<img class="featured-image" src="${esc(featured.cover.src)}" alt="${esc(featured.cover.alt || "")}" loading="lazy" />` : ""}<span class="featured-copy"><span class="featured-label">SELECTED ARTICLE</span><span class="featured-title">${esc(featured.title)}</span>${featured.subtitle ? `<span class="featured-subtitle">${esc(featured.subtitle)}</span>` : ""}<span class="featured-summary">${esc(featured.summary || "")}</span><span class="featured-meta">${esc(categoryFor(featured.category)?.short || featured.category)} ${featured.date ? `· ${esc(dateLabel(featured.date))}` : ""} <b>Read article ↗</b></span></span></a>` : emptyState("Featured writing")}</section>
     <section class="latest-section wrap"><div class="section-heading"><span class="eyebrow">RECENTLY PUBLISHED</span><span class="section-rule"></span><span class="eyebrow">${String(articles.length).padStart(2, "0")}</span></div>${latest.length ? `<div class="article-list">${latest.map(articleCard).join("")}</div>` : emptyState("New writing")}</section>
     <section class="categories-section"><div class="wrap"><div class="section-heading"><span class="eyebrow">EXPLORE</span><span class="section-rule"></span><span class="eyebrow">04</span></div><div class="category-grid">${categories.map((category, i) => `<a class="category-tile" href="/${category.slug}"><span class="tile-number">0${i + 1}</span><span class="tile-title">${esc(category.title)}</span><span class="tile-description">${esc(category.description)}</span><span class="tile-arrow">↗</span></a>`).join("")}</div></div></section>
     <section class="projects-section wrap"><div class="section-heading"><span class="eyebrow">SELECTED WORK</span><span class="section-rule"></span><a class="eyebrow text-link" href="/inventions">VIEW ALL ↗</a></div>${projects.length ? `<div class="project-grid">${projects.slice(0, 3).map((project) => `<a class="project-card" href="${esc(project.href || `/inventions/${project.slug}`)}"><span class="eyebrow">${esc(project.category || "PROJECT")}${project.year ? ` · ${esc(project.year)}` : ""}</span><span class="project-title">${esc(project.title)}</span><span class="project-summary">${esc(project.summary || "")}</span><span class="project-arrow">↗</span></a>`).join("")}</div>` : emptyState("Projects and inventions")}</section>`;
@@ -45,9 +46,12 @@ function articlePage(article) {
   const body = (article.body || []).map((block) => {
     if (block.type === "heading") return `<h2>${esc(block.text)}</h2>`;
     if (block.type === "quote") return `<blockquote>${esc(block.text)}</blockquote>`;
+    if (block.type === "image") return `<figure><img src="${esc(block.src)}" alt="${esc(block.alt || "")}" loading="lazy" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ""}</figure>`;
+    if (block.type === "list" || block.type === "orderedList") { const tag = block.type === "orderedList" ? "ol" : "ul"; return `<${tag}>${(block.items || []).map((item) => `<li>${esc(item)}</li>`).join("")}</${tag}>`; }
+    if (block.type === "separator") return "<hr />";
     return `<p>${esc(block.text)}</p>`;
   }).join("");
-  return `<article class="article-page wrap"><a class="back-link" href="/${esc(article.category)}">← ${esc(category?.short.toUpperCase() || "BACK")}</a><header class="article-header"><span class="eyebrow">${esc(category?.short || article.category)}${article.date ? ` · ${esc(dateLabel(article.date))}` : ""}</span><h1>${esc(article.title)}</h1>${article.summary ? `<p class="article-deck">${esc(article.summary)}</p>` : ""}<div class="article-byline">${esc(article.author || site.name)}${article.readingTime ? ` <i>·</i> ${esc(article.readingTime)} min read` : ""}</div></header><div class="article-body">${body}</div></article>`;
+  return `<article class="article-page wrap"><a class="back-link" href="/${esc(article.category)}">← ${esc(category?.short.toUpperCase() || "BACK")}</a><header class="article-header"><span class="eyebrow">${esc(category?.short || article.category)}${article.date ? ` · ${esc(dateLabel(article.date))}` : ""}</span><h1>${esc(article.title)}</h1>${article.subtitle ? `<p class="article-deck">${esc(article.subtitle)}</p>` : article.summary ? `<p class="article-deck">${esc(article.summary)}</p>` : ""}<div class="article-byline">By ${esc(article.author || site.name)}${article.date ? ` <i>·</i> ${esc(dateLabel(article.date))}` : ""}${article.readingTime ? ` <i>·</i> ${esc(article.readingTime)} min read` : ""}${article.updated ? ` <i>·</i> Updated ${esc(dateLabel(article.updated))}` : ""}</div></header>${article.cover?.src ? `<figure class="article-cover"><img src="${esc(article.cover.src)}" alt="${esc(article.cover.alt || "")}" />${article.cover.caption ? `<figcaption>${esc(article.cover.caption)}</figcaption>` : ""}</figure>` : ""}<div class="article-body">${body}</div></article>`;
 }
 
 function render() {
