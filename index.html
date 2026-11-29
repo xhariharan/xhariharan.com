@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="description" content="The personal website of Xhariharan: ideas, writing, research, and projects." />
+    <meta property="og:title" content="Xhariharan — Notes & work" />
+    <meta property="og:description" content="A personal archive of ideas, research, and work." />
+    <meta property="og:type" content="website" />
+    <title>Xhariharan — Notes & work</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="/" aria-label="Xhariharan home">xhariharan<span>.</span></a>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span></button>
+        <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <a href="/ideas">Ideas</a>
+          <a href="/inventions">Inventions</a>
+          <a href="/research">Research</a>
+          <a href="/programs">Programs</a>
+          <a href="/about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div id="page-content" aria-live="polite"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="wordmark footer-mark" href="/">xhariharan<span>.</span></a>
+        <p>A personal archive of ideas, research, and work.</p>
+        <span class="copyright">© <span id="year"></span> Xhariharan</span>
+      </div>
+    </footer>
+  </body>
+</html>
